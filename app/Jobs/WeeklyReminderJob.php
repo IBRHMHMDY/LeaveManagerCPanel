@@ -1,10 +1,12 @@
 <?php
-// app/Jobs/WeeklyReminderJob.php
 
+// app/Jobs/WeeklyReminderJob.php
 declare(strict_types=1);
 
 namespace App\Jobs;
 
+use App\Enums\AppNotificationStatus;
+use App\Enums\AppNotificationType;
 use App\Models\AppNotification;
 use Illuminate\Bus\Queueable;
 use Illuminate\Contracts\Queue\ShouldQueue;
@@ -20,13 +22,13 @@ final class WeeklyReminderJob implements ShouldQueue
     {
         // 1. Create the notification record
         $notification = AppNotification::query()->create([
-            'title'        => 'Weekly Reminder',
-            'body'         => 'Don\'t forget to log your leave balances and update your data for this week.',
-            'type'         => 'instant',
-            'status'       => 'pending',
+            'title' => 'Weekly Reminder',
+            'body' => 'Don\'t forget to log your leave balances and update your data fo
+r this week.',
+            'type' => AppNotificationType::Immediate,
+            'status' => AppNotificationStatus::Pending,
             'scheduled_at' => now(),
         ]);
-
         // 2. Dispatch the actual sending job
         SendFirebaseNotificationJob::dispatch($notification);
     }
