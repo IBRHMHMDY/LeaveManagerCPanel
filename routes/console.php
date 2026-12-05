@@ -1,8 +1,7 @@
 <?php
+
 // routes/console.php
-
 declare(strict_types=1);
-
 use App\Jobs\HolidayAlertJob;
 use App\Jobs\WeeklyReminderJob;
 use Illuminate\Support\Facades\Schedule;
@@ -13,11 +12,11 @@ Schedule::job(new WeeklyReminderJob)
     ->thursdays()
     ->at('15:00')
     ->timezone('Africa/Cairo');
-
 // 2. Holiday Alert Job: Daily at 8:00 AM
 Schedule::job(new HolidayAlertJob)
     ->dailyAt('08:00')
     ->timezone('Africa/Cairo');
-
-// 3. Optional: A command to clean up old devices or logs can go here.
-// Schedule::command('model:prune')->daily();
+// 3. Send scheduled notifications whose time has come
+Schedule::command('notifications:dispatch-due')
+    ->everyMinute()
+    ->withoutOverlapping();

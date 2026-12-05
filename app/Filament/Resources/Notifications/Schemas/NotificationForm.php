@@ -1,7 +1,6 @@
 <?php
 
 // app/Filament/Resources/Notifications/Schemas/NotificationForm.php
-
 declare(strict_types=1);
 
 namespace App\Filament\Resources\Notifications\Schemas;
@@ -27,24 +26,20 @@ final class NotificationForm
                         ->required()
                         ->maxLength(255)
                         ->columnSpanFull(),
-
                     Textarea::make('body')
                         ->label('Notification Body')
                         ->required()
                         ->rows(3)
                         ->columnSpanFull(),
-
                     Select::make('type')
                         ->label('Send Type')
                         ->options([
-                            // إضافة ->value لحل المشكلة
                             AppNotificationType::Immediate->value => 'Send Instantly',
                             AppNotificationType::Scheduled->value => 'Schedule for Later',
                             AppNotificationType::UpdateAlert->value => 'Update Alert',
                         ])
                         ->required()
                         ->live(),
-
                     Select::make('status')
                         ->label('Status')
                         ->options([
@@ -56,14 +51,11 @@ final class NotificationForm
                         ->default(AppNotificationStatus::Pending->value)
                         ->disabled()
                         ->dehydrated(false),
-
                     DateTimePicker::make('scheduled_at')
                         ->label('Schedule Date & Time')
-                        ->required(fn (Get $get): bool => $get('type') === 'scheduled')
-                        ->visible(fn (Get $get): bool => $get('type') === 'scheduled')
-                        ->native(false),
-                ])
-                ->columns(2),
-        ];
+                        ->required(fn (Get $get): bool => $get('type') === AppNotificationType::Scheduled->value)
+                        ->visible(fn (Get $get): bool => $get('type') === AppNotificationType::Scheduled->value)
+                        ->minDate(fn (string $operation) => $operation === 'create' ? now() : null)
+                        ->native(false), ])->columns(2), ];
     }
 }

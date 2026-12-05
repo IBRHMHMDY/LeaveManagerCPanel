@@ -1,15 +1,18 @@
 <?php
 
 // app/Filament/Resources/Notifications/Tables/NotificationTable.php
-
 declare(strict_types=1);
 
 namespace App\Filament\Resources\Notifications\Tables;
 
+use App\Actions\Notifications\DispatchNotificationAction;
 use App\Enums\AppNotificationStatus;
 use App\Enums\AppNotificationType;
+use App\Models\AppNotification;
+use Filament\Actions\Action;
 use Filament\Actions\EditAction;
 use Filament\Actions\ViewAction;
+use Filament\Notifications\Notification as FilamentNotification;
 use Filament\Tables\Columns\TextColumn;
 use Filament\Tables\Table;
 
@@ -23,7 +26,6 @@ final class NotificationTable
                     ->label('Title')
                     ->searchable()
                     ->limit(30),
-
                 TextColumn::make('type')
                     ->label('Type')
                     ->badge()
@@ -32,7 +34,6 @@ final class NotificationTable
                         AppNotificationType::Scheduled => 'warning',
                         AppNotificationType::UpdateAlert => 'info',
                     }),
-
                 TextColumn::make('status')
                     ->label('Status')
                     ->badge()
@@ -42,7 +43,6 @@ final class NotificationTable
                         AppNotificationStatus::Completed => 'success',
                         AppNotificationStatus::Failed => 'danger',
                     }),
-
                 TextColumn::make('scheduled_at')
                     ->label('Scheduled For')
                     ->dateTime('d M Y, h:i A')
@@ -52,7 +52,28 @@ final class NotificationTable
             ->recordActions([
                 ViewAction::make(),
                 EditAction::make()
-                    ->visible(fn ($record) => $record->status === AppNotificationStatus::Pending->value),
-            ]);
+                    ->visible(fn (AppNotification $record): bool => $record->status === AppNotificationStatus::Pending),
+                Action::make('sendNow')
+                    ->label('Send now')
+                    ->icon('heroicon-o-paper-airplane')
+                    ->color('warning')
+                    ->requiresConfirmation()
+                    ->modalHeading('Send this notification now?')
+                    ->modalDescription('It will be sent to all devices subscribed to the topic.')
+                    ->visible(fn (AppNotification $record): bool => in_array(
+                        $record->status,
+                        [AppNotificationStatus::Pending, AppNotificationStatus::Failed],
+                        true,
+                    ))
+                    ->action(function (AppNotification $record): void {
+                        if ($record->status === AppNotificationStatus::Failed) {
+                            $record->update(['status' => AppNotificationStatus::Pending]);
+                        }
+                        $queued = app(DispatchNotificationAction::class)->execute($record->refresh());
+                        FilamentNotification::make()
+                            ->title($queued ? 'Notification queued for sending' : 'Notification was not queued')
+                            ->color($queued ? 'success' : 'warning')
+                            ->send();
+                    }), ]);
     }
 }
