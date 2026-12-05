@@ -1,6 +1,6 @@
 <?php
-// app/Http/Middleware/VerifyAppKey.php
 
+// app/Http/Middleware/VerifyAppKey.php
 declare(strict_types=1);
 
 namespace App\Http\Middleware;
@@ -13,9 +13,9 @@ class VerifyAppKey
 {
     public function handle(Request $request, Closure $next): Response
     {
-        $validAppKey = config('mobile.app_key'); // يتم تعريفها في config/mobile.php وتُقرأ من .env
-        
-        if (! $request->hasHeader('X-App-Key') || $request->header('X-App-Key') !== $validAppKey) {
+        $validAppKey = (string) config('mobile.app_key');
+        $sentKey = (string) $request->header('X-App-Key', '');
+        if ($validAppKey === '' || $sentKey === '' || ! hash_equals($validAppKey, $sentKey)) {
             return response()->json([
                 'status' => 'error',
                 'message' => 'Unauthorized: Invalid or missing App Key',

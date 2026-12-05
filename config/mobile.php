@@ -1,18 +1,11 @@
 <?php
 
 // config/mobile.php
-
 declare(strict_types=1);
 
 return [
-    /*
-    |--------------------------------------------------------------------------
-    | Mobile App Security Key
-    |--------------------------------------------------------------------------
-    |
-    | This key is used to authenticate requests coming from the Flutter app.
-    | It should be a long, random string. Ensure you set this in your .env file.
-    |
-    */
-    'app_key' => env('MOBILE_APP_KEY', 'your-fallback-secret-key-for-local-dev'),
+    // Key sent by the Flutter app in the X-App-Key header. No default on purpose.
+    'app_key' => env('MOBILE_APP_KEY'),
+    // The only account allowed into the Filament admin panel.
+    'admin_email' => env('ADMIN_EMAIL'),
 ];

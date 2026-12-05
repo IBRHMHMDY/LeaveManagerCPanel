@@ -1,29 +1,45 @@
 <?php
-// database/seeders/AdminSeeder.php
 
+// database/seeders/AdminSeeder.php
 declare(strict_types=1);
 
 namespace Database\Seeders;
 
 use App\Models\User;
 use Illuminate\Database\Seeder;
-use Illuminate\Support\Facades\Hash;
 
 class AdminSeeder extends Seeder
 {
     public function run(): void
     {
-        // إنشاء أو تحديث حساب المدير الوحيد
-        User::updateOrCreate(
-            ['email' => 'ibrhmhmdy@gmail.com'],
-            [
-                'name' => 'System Admin',
-                'password' => Hash::make('Admin@20.30'),
-                'email_verified_at' => now(),
-            ]
-        );
+        $email = env('ADMIN_EMAIL');
+        $password = env('ADMIN_PASSWORD');
+        if (blank($email)) {
+            $this->command?->error('ADMIN_EMAIL is not set in .env');
 
-        // حذف أي مستخدمين آخرين لضمان وجود مالك واحد فقط للوحة الإدارة
-        User::where('email', '!=', 'ibrhmhmdy@gmail.com')->delete();
+            return;
+        }
+        $user = User::query()->where('email', $email)->first();
+        if ($user === null) {
+            if (blank($password)) {
+                $this->command?->error('ADMIN_PASSWORD is required to create the admin user');
+
+                return;
+            }
+            $user = new User;
+            $user->name = 'System Admin';
+            $user->email = $email;
+            $user->password = $password; // hashed automatically by the model cast
+            $user->email_verified_at = now();
+            $user->save();
+            $this->command?->info('Admin user created.');
+
+            return;
+        }
+        if (filled($password)) {
+            $user->password = $password;
+            $user->save();
+            $this->command?->info('Admin password updated from .env.');
+        }
     }
 }
