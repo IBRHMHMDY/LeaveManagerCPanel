@@ -1,7 +1,6 @@
 <?php
 
 // app/Actions/Devices/SyncDeviceAction.php
-
 declare(strict_types=1);
 
 namespace App\Actions\Devices;
@@ -13,13 +12,16 @@ use Throwable;
 
 final readonly class SyncDeviceAction
 {
+    public function __construct(
+        private SubscribeDeviceToTopicAction $subscribeToTopic,
+    ) {}
+
     /**
      * @throws Throwable
      */
     public function execute(SyncDeviceData $data): Device
     {
-        return DB::transaction(function () use ($data): Device {
-            // updateOrCreate تقوم بالبحث عبر remote_id، وإن لم تجده تنشئه، وإن وجدته تقوم بتحديث الباقي
+        $device = DB::transaction(function () use ($data): Device {
             return Device::query()->updateOrCreate(
                 ['remote_id' => $data->remoteId],
                 [
@@ -30,5 +32,11 @@ final readonly class SyncDeviceAction
                 ]
             );
         });
+        if (filled($device->fcm_token)
+        && ($device->wasRecentlyCreated || $device->wasChanged('fcm_token'))) {
+            $this->subscribeToTopic->execute($device->fcm_token);
+        }
+
+        return $device;
     }
 }

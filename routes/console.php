@@ -20,3 +20,9 @@ Schedule::job(new HolidayAlertJob)
 Schedule::command('notifications:dispatch-due')
     ->everyMinute()
     ->withoutOverlapping();
+// 4. Re-subscribe any device that missed the topic subscription
+Schedule::command('devices:subscribe-topic')
+    ->weekly()
+    ->sundays()
+    ->at('03:30')
+    ->timezone('Africa/Cairo');

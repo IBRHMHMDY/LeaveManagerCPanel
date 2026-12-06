@@ -1,7 +1,6 @@
 <?php
 
 // app/Http/Requests/Api/V1/SyncDeviceRequest.php
-
 declare(strict_types=1);
 
 namespace App\Http\Requests\Api\V1;
@@ -16,6 +15,14 @@ class SyncDeviceRequest extends FormRequest
     public function authorize(): bool
     {
         return true;
+    }
+
+    protected function prepareForValidation(): void
+    {
+        // The published app sends "device_id"; the panel stores it as remote_id.
+        if (! $this->filled('remote_id') && $this->filled('device_id')) {
+            $this->merge(['remote_id' => $this->input('device_id')]);
+        }
     }
 
     public function rules(): array

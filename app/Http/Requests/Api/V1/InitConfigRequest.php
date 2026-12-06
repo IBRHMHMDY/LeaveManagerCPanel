@@ -1,7 +1,6 @@
 <?php
 
 // app/Http/Requests/Api/V1/InitConfigRequest.php
-
 declare(strict_types=1);
 
 namespace App\Http\Requests\Api\V1;
@@ -15,6 +14,14 @@ class InitConfigRequest extends FormRequest
     public function authorize(): bool
     {
         return true;
+    }
+
+    protected function prepareForValidation(): void
+    {
+        // The published app sends "platform"; the panel expects os_type.
+        if (! $this->filled('os_type') && $this->filled('platform')) {
+            $this->merge(['os_type' => $this->input('platform')]);
+        }
     }
 
     public function rules(): array
