@@ -12,8 +12,8 @@ class AdminSeeder extends Seeder
 {
     public function run(): void
     {
-        $email = env('ADMIN_EMAIL');
-        $password = env('ADMIN_PASSWORD');
+        $email = config('mobile.admin_email');
+        $password = config('mobile.admin_password');
         if (blank($email)) {
             $this->command?->error('ADMIN_EMAIL is not set in .env');
 

@@ -1,7 +1,6 @@
 <?php
 
 // app/Models/Device.php
-
 declare(strict_types=1);
 
 namespace App\Models;
@@ -25,5 +24,16 @@ class Device extends Model
             'os_type' => OsType::class,
             'last_active_at' => 'datetime',
         ];
+    }
+
+    protected static function booted(): void
+    {
+        // notification_events stores the app's remote_id in its device_id column,
+        // not the numeric id, so we match on remote_id.
+        static::deleting(function (Device $device): void {
+            NotificationEvent::query()
+                ->where('device_id', $device->remote_id)
+                ->delete();
+        });
     }
 }

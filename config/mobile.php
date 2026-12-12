@@ -6,6 +6,8 @@ return [
 'app_key' => env('MOBILE_APP_KEY'),
 // The only account allowed into the Filament admin panel.
 'admin_email' => env('ADMIN_EMAIL'),
+// Admin credentials for the seeder only, not used anywhere else.
+'admin_password' => env('ADMIN_PASSWORD'),
 // FCM topic that every registered device is subscribed to.
 'topic' => 'all_devices',
 ];

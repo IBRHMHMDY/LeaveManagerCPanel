@@ -21,8 +21,10 @@ final class InitConfigController
     public function __invoke(InitConfigRequest $request): JsonResponse
     {
         $osType = OsType::from($request->validated('os_type'));
-
-        $config = $this->getInitConfigAction->execute($osType);
+        $config = $this->getInitConfigAction->execute(
+            $osType,
+            $request->validated('app_version'),
+        );
 
         return response()->json([
             'success' => true,

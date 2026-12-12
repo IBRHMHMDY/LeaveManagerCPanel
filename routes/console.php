@@ -26,3 +26,8 @@ Schedule::command('devices:subscribe-topic')
     ->sundays()
     ->at('03:30')
     ->timezone('Africa/Cairo');
+// 5. delete devices inactive for 60 days, with their notification events
+Schedule::command('devices:prune-inactive')
+    ->dailyAt('04:10')
+    ->timezone('Africa/Cairo')
+    ->withoutOverlapping();
