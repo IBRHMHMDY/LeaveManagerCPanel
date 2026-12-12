@@ -18,6 +18,8 @@ class AppNotification extends Model
         'type',
         'status',
         'scheduled_at',
+        'target_os',
+        'target_app_version',
     ];
 
     protected function casts(): array

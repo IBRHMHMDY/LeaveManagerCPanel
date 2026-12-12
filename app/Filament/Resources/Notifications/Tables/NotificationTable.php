@@ -43,6 +43,14 @@ final class NotificationTable
                         AppNotificationStatus::Completed => 'success',
                         AppNotificationStatus::Failed => 'danger',
                     }),
+                TextColumn::make('target_os')
+                    ->label('Target OS')
+                    ->placeholder('All')
+                    ->toggleable(),
+                TextColumn::make('target_app_version')
+                    ->label('Target version')
+                    ->placeholder('All')
+                    ->toggleable(),
                 TextColumn::make('scheduled_at')
                     ->label('Scheduled For')
                     ->dateTime('d M Y, h:i A')
@@ -59,7 +67,9 @@ final class NotificationTable
                     ->color('warning')
                     ->requiresConfirmation()
                     ->modalHeading('Send this notification now?')
-                    ->modalDescription('It will be sent to all devices subscribed to the topic.')
+                    ->modalDescription(
+                        'It goes to every device, or to the segment you set.'
+                    )
                     ->visible(fn (AppNotification $record): bool => in_array(
                         $record->status,
                         [AppNotificationStatus::Pending, AppNotificationStatus::Failed],
