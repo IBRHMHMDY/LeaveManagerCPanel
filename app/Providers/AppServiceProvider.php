@@ -41,11 +41,14 @@ class AppServiceProvider extends ServiceProvider
         }
         // API rate limits. The app sends device_id on almost every call,
         // so the first cap is per device, the second is a per-IP safety net.
-        RateLimiter::for('api', function (Request $request): array {
-            $deviceId = (string) ($request->input('device_id') ?? '');
+        RateLimiter::for('api', function (Request $request) {
+            $device = (string) $request->input('device_id', '');
+            $by = $device !== ''
+                ? 'device:'.$device
+                : 'ip:'.$request->ip();
 
             return [
-                Limit::perMinute(30)->by('device:'.($deviceId !== '' ? $deviceId : $request->ip())),
+                Limit::perMinute(30)->by($by),
                 Limit::perMinute(300)->by('ip:'.$request->ip()),
             ];
         });
