@@ -53,9 +53,41 @@ final class NotificationForm
                         ->dehydrated(false),
                     DateTimePicker::make('scheduled_at')
                         ->label('Schedule Date & Time')
-                        ->required(fn (Get $get): bool => $get('type') === AppNotificationType::Scheduled->value)
-                        ->visible(fn (Get $get): bool => $get('type') === AppNotificationType::Scheduled->value)
-                        ->minDate(fn (string $operation) => $operation === 'create' ? now() : null)
-                        ->native(false), ])->columns(2), ];
+                        ->required(
+                            fn (Get $get): bool => $get('type')
+                            === AppNotificationType::Scheduled->value
+                        )
+                        ->visible(
+                            fn (Get $get): bool => $get('type')
+                            === AppNotificationType::Scheduled->value
+                        )
+                        ->minDate(
+                            fn (string $operation) => $operation === 'create'
+                            ? now()
+                            : null
+                        )
+                        ->native(false),
+                ])
+                ->columns(2),
+            Section::make('Targeting (optional)')
+                ->description(
+                    'Leave both empty to send to every device, as before.'
+                )
+                ->schema([
+                    Select::make('target_os')
+                        ->label('Target OS')
+                        ->options([
+                            'android' => 'Android only',
+                            'ios' => 'iOS only',
+                        ])
+                        ->placeholder('All devices'),
+                    TextInput::make('target_app_version')
+                        ->label('Target app version')
+                        ->placeholder('All versions')
+                        ->helperText('Exact match, for example 1.4.1')
+                        ->maxLength(20),
+                ])
+                ->columns(2),
+        ];
     }
 }

@@ -1,4 +1,5 @@
 <?php
+
 // app/Filament/Resources/Holidays/Tables/HolidayTable.php
 
 declare(strict_types=1);
@@ -38,7 +39,23 @@ final class HolidayTable
                     ->numeric()
                     ->sortable()
                     ->badge(),
-
+                Tables\Columns\TextColumn::make('kind')
+                    ->label('Type')
+                    ->badge()
+                    ->formatStateUsing(
+                        fn (?string $state): string => match ($state) {
+                            'lunar' => 'Lunar',
+                            'moving' => 'Moving',
+                            default => 'Fixed',
+                        }
+                    )
+                    ->color(
+                        fn (?string $state): string => match ($state) {
+                            'lunar' => 'warning',
+                            'moving' => 'info',
+                            default => 'success',
+                        }
+                    ),
                 Tables\Columns\TextColumn::make('created_at')
                     ->label('Created At')
                     ->dateTime()

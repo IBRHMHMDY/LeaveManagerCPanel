@@ -15,6 +15,7 @@ class Holiday extends Model
         'start_date',
         'end_date',
         'days_count',
+        'kind',
     ];
 
     protected function casts(): array
