@@ -7,6 +7,7 @@ namespace App\Jobs;
 
 use App\Enums\AppNotificationStatus;
 use App\Models\AppNotification;
+use App\Support\NotificationAudience;
 use Illuminate\Bus\Queueable;
 use Illuminate\Contracts\Queue\ShouldQueue;
 use Illuminate\Foundation\Bus\Dispatchable;
@@ -49,15 +50,90 @@ class SendFirebaseNotificationJob implements ShouldQueue
         if ($notification->status === AppNotificationStatus::Completed) {
             return;
         }
-        $message = CloudMessage::withTarget('topic', (string) config('mobile.topic'))
-            ->withNotification(Notification::create($notification->title, $notification->body))
-            ->withData([
-                'notification_id' => (string) $notification->id,
-                'type' => $notification->type->value,
-            ]);
-        // Any exception here is retried by the queue, then ends in failed().
+        $data = [
+            'notification_id' => (string) $notification->id,
+            'type' => $notification->type->value,
+        ];
+        if (NotificationAudience::isEveryone(
+            $notification->target_os,
+            $notification->target_app_version
+        )) {
+            $this->sendToTopic($notification, $data);
+
+            return;
+        }
+        $this->sendToSegment($notification, $data);
+    }
+
+    /**
+     * The original behaviour: one message to the all_devices topic.
+     *
+     * @param  array<string, string>  $data
+     */
+    private function sendToTopic(
+        AppNotification $notification,
+        array $data
+    ): void {
+        $message = CloudMessage::withTarget(
+            'topic',
+            (string) config('mobile.topic')
+        )
+            ->withNotification(
+                Notification::create($notification->title, $notification->body)
+            )
+            ->withData($data);
         app(Messaging::class)->send($message);
         $notification->update(['status' => AppNotificationStatus::Completed]);
+    }
+
+    /**
+     * A chosen segment: send to the tokens of the matching devices.
+     * FCM accepts at most 500 tokens per request.
+     *
+     * @param  array<string, string>  $data
+     */
+    private function sendToSegment(
+        AppNotification $notification,
+        array $data
+    ): void {
+        $tokens = NotificationAudience::tokens(
+            $notification->target_os,
+            $notification->target_app_version
+        );
+        if ($tokens === []) {
+            Log::warning('Segment matched no device, nothing was sent', [
+                'notification_id' => $notification->id,
+            ]);
+            $notification->update(['status' => AppNotificationStatus::Failed]);
+
+            return;
+        }
+        $messaging = app(Messaging::class);
+        $sent = 0;
+        $failed = 0;
+        foreach (array_chunk($tokens, 500) as $chunk) {
+            $message = CloudMessage::new()
+                ->withNotification(
+                    Notification::create(
+                        $notification->title,
+                        $notification->body
+                    )
+                )
+                ->withData($data);
+            $report = $messaging->sendMulticast($message, $chunk);
+            $sent += $report->successes()->count();
+            $failed += $report->failures()->count();
+        }
+        Log::info('Segment notification finished', [
+            'notification_id' => $notification->id,
+            'sent' => $sent,
+            'failed' => $failed,
+        ]);
+        $notification->update([
+            'status' => $sent > 0
+            ? AppNotificationStatus::Completed
+            : AppNotificationStatus::Failed,
+        ]);
     }
 
     public function failed(?Throwable $exception): void
