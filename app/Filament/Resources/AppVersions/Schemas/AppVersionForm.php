@@ -51,6 +51,16 @@ final class AppVersionForm
                         ->label('Release Notes')
                         ->rows(4)
                         ->columnSpanFull(),
+                    Textarea::make('maintenance_message')
+                        ->label('Maintenance Message')
+                        ->helperText('Shown on the blocking maintenance screen inside the app. Write it in Arabic.')
+                        ->rows(3)
+                        ->columnSpanFull(),
+                    TextInput::make('store_url')
+                        ->label('Store URL')
+                        ->helperText('Optional. The current app version ignores this field.')
+                        ->url()
+                        ->maxLength(255),
                 ])
                 ->columns(2),
         ];

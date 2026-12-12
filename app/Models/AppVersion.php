@@ -16,7 +16,9 @@ class AppVersion extends Model
         'latest_version',
         'min_required_version',
         'maintenance_mode',
+        'maintenance_message',
         'release_notes',
+        'store_url',
     ];
 
     protected function casts(): array

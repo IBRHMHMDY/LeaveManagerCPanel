@@ -21,12 +21,7 @@ final class AppVersionTable
             ->columns([
                 TextColumn::make('platform')
                     ->label('Platform')
-                    ->badge()
-                    ->color(fn (string $state): string => match ($state) {
-                        'android' => 'success',
-                        'ios' => 'info',
-                        default => 'gray',
-                    }),
+                    ->badge(),
 
                 TextColumn::make('latest_version')
                     ->label('Latest'),

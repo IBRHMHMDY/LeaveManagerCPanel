@@ -28,6 +28,9 @@ class InitConfigRequest extends FormRequest
     {
         return [
             'os_type' => ['required', 'string', Rule::enum(OsType::class)],
+            // the app sends its version and device id with the request
+            'app_version' => ['nullable', 'string', 'max:20'],
+            'device_id' => ['nullable', 'string', 'max:255'],
         ];
     }
 }
