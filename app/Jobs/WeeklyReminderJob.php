@@ -23,8 +23,7 @@ final class WeeklyReminderJob implements ShouldQueue
         // 1. Create the notification record
         $notification = AppNotification::query()->create([
             'title' => 'Weekly Reminder',
-            'body' => 'Don\'t forget to log your leave balances and update your data fo
-r this week.',
+            'body' => 'Don\'t forget to log your leave balances and update your data for this week.',
             'type' => AppNotificationType::Immediate,
             'status' => AppNotificationStatus::Pending,
             'scheduled_at' => now(),
