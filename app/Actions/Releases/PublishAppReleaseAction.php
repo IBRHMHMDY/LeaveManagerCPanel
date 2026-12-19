@@ -1,82 +1,102 @@
 <?php
- 
+
 // app/Actions/Releases/PublishAppReleaseAction.php
- 
 declare(strict_types=1);
- 
+
 namespace App\Actions\Releases;
- 
+
+use App\Data\ReleasePreflightData;
+use App\Enums\ReleaseEventAction;
 use App\Enums\ReleaseStatus;
-use App\Enums\ReleaseUpdatePolicy;
 use App\Models\AppRelease;
+use App\Models\AppReleaseEvent;
 use App\Models\AppVersion;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\ValidationException;
- 
+
 final class PublishAppReleaseAction
 {
-    public function execute(AppRelease $release): AppRelease
-    {
+    public function __construct(
+        private readonly PublishPreflightAction $preflight,
+    ) {}
+
+    public function execute(
+        AppRelease $release,
+        bool $confirmedOnPlay,
+    ): AppRelease {
         if ($release->status !== ReleaseStatus::Draft) {
             throw ValidationException::withMessages([
-                'release' => 'This release is not a draft',
+                'release' => 'This release is not a draft.',
             ]);
         }
- 
+        if (! $confirmedOnPlay) {
+            throw ValidationException::withMessages([
+                'release' => 'Tick the Google Play confirmation '
+                .'before publishing.',
+            ]);
+        }
+
         return DB::transaction(function () use ($release): AppRelease {
-            // صف واحد لكل منصة: بنقفل الصف ونعدله، مش بنعمل صف جديد
-            $versionRow = AppVersion::query()
-                ->where('platform', $release->platform->value)
+            $platform = $release->platform->value;
+            $row = AppVersion::query()
+                ->where('platform', $platform)
                 ->lockForUpdate()
                 ->first();
- 
-            $published = $versionRow?->latest_version;
- 
-            if ($published !== null && $published !== ''
-                && version_compare($release->version, $published, '<=')) {
+            // checked again here, under the lock, not only in the modal
+            $report = $this->preflight->inspect($release);
+            if (! $report->passes()) {
                 throw ValidationException::withMessages([
-                    'release' => "Version {$release->version} is not higher " . 
-                    "than the published version {$published}"
+                    'release' => $report->errors[0],
                 ]);
             }
- 
-            $min = $versionRow?->min_required_version;
- 
-            if ($release->update_policy === ReleaseUpdatePolicy::Forced
-                && ($min === null || $min === ''
-                    || version_compare($release->version, $min, '>'))) {
-                $min = $release->version;
-            }
- 
+            $previous = $row?->latest_version;
             $payload = [
                 'latest_version' => $release->version,
                 'release_notes' => $release->release_notes,
                 'store_url' => $release->store_url,
+                'min_required_version' => $report->effectiveMin
+                ?? '0.0.0',
                 'current_release_id' => $release->id,
             ];
- 
-            if ($versionRow === null) {
-                $payload['platform'] = $release->platform->value;
-                $payload['min_required_version'] = $min ?? '0.0.0';
+            if ($row === null) {
+                $payload['platform'] = $platform;
                 AppVersion::query()->create($payload);
             } else {
-                $payload['min_required_version'] = $min
-                    ?? $versionRow->min_required_version;
-                $versionRow->update($payload);
+                $row->update($payload);
             }
- 
             AppRelease::query()
-                ->where('platform', $release->platform->value)
+                ->where('platform', $platform)
                 ->where('status', ReleaseStatus::Published->value)
                 ->whereKeyNot($release->getKey())
-                ->update(['status' => ReleaseStatus::Superseded->value]);
- 
+                ->update([
+                    'status' => ReleaseStatus::Superseded->value,
+                ]);
             $release->update([
                 'status' => ReleaseStatus::Published->value,
                 'published_at' => now(),
+                'min_required_version' => $report->effectiveMin,
             ]);
- 
+            $this->log($release, $report, $previous);
+
             return $release->refresh();
         });
+    }
+
+    private function log(
+        AppRelease $release,
+        ReleasePreflightData $report,
+        ?string $previous,
+    ): void {
+        AppReleaseEvent::query()->create([
+            'app_release_id' => $release->id,
+            'platform' => $release->platform->value,
+            'action' => ReleaseEventAction::Publish->value,
+            'version' => $release->version,
+            'previous_version' => $previous,
+            'min_required_version' => $report->effectiveMin,
+            'store_url' => $release->store_url,
+            'maintenance_mode' => $report->maintenanceOn,
+            'note' => $report->policy.' publish',
+        ]);
     }
 }

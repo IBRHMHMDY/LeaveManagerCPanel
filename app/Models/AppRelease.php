@@ -10,12 +10,14 @@ use App\Enums\ReleaseStatus;
 use App\Enums\ReleaseUpdatePolicy;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Relations\HasMany;
 
 class AppRelease extends Model
 {
     protected $fillable = [
         'platform',
         'version',
+        'min_required_version',
         'build_number',
         'store_url',
         'release_notes',
@@ -38,5 +40,11 @@ class AppRelease extends Model
     public function versionRow(): BelongsTo
     {
         return $this->belongsTo(AppVersion::class, 'id', 'current_release_id');
+    }
+
+    public function events(): HasMany
+    {
+        return $this->hasMany(AppReleaseEvent::class, 'app_release_id')
+            ->latest();
     }
 }
