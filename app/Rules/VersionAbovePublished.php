@@ -13,11 +13,14 @@ final class VersionAbovePublished implements ValidationRule
 {
     public function __construct(private readonly ?string $platform) {}
 
-    public function validate(string $attribute, mixed $value, Closure $fail): void
-    {
+    public function validate(
+        string $attribute,
+        mixed $value,
+        Closure $fail,
+    ): void {
         $value = (string) $value;
         if (preg_match('/^\d+(\.\d+){1,3}$/', $value) !== 1) {
-            $fail('اكتب النسخة أرقام زي 1.4.2');
+            $fail('Version must look like 1.4.2, digits and dots.');
 
             return;
         }
@@ -28,7 +31,8 @@ final class VersionAbovePublished implements ValidationRule
             return;
         }
         if (version_compare($value, (string) $published, '<=')) {
-            $fail('{published$ {الزم نسخة أعلى من المنشورة');
+            $fail('Version must be higher than the published '
+            .'version '.$published.'.');
         }
     }
 }

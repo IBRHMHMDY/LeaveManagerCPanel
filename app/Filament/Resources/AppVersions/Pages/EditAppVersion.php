@@ -7,6 +7,7 @@ namespace App\Filament\Resources\AppVersions\Pages;
 use App\Filament\Resources\AppVersions\AppVersionResource;
 use Filament\Actions\DeleteAction;
 use Filament\Resources\Pages\EditRecord;
+use App\Filament\Resources\AppVersions\ReleaseEventsRelationManager;
 
 final class EditAppVersion extends EditRecord
 {
@@ -16,6 +17,13 @@ final class EditAppVersion extends EditRecord
     {
         return [
             DeleteAction::make(),
+        ];
+    }
+
+    public function getRelationManagers(): array
+    {
+        return [
+            ReleaseEventsRelationManager::class,
         ];
     }
 }
