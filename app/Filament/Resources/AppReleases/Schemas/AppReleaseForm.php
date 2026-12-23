@@ -4,7 +4,7 @@
  
 declare(strict_types=1);
  
-namespace App\Filament\Resources\AppVersions\Schemas;
+namespace App\Filament\Resources\AppReleases\Schemas;
  
 use App\Enums\ReleaseUpdatePolicy;
 use App\Rules\VersionAbovePublished;

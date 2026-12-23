@@ -1,24 +1,24 @@
 <?php
  
-// app/Filament/Resources/AppVersions/AppReleaseResource.php
+// app/Filament/Resources/AppReleases/AppReleasesResource.php
  
 declare(strict_types=1);
  
-namespace App\Filament\Resources\AppVersions;
+namespace App\Filament\Resources\AppReleases;
  
-use App\Filament\Resources\AppVersions\Pages\CreateAppRelease;
-use App\Filament\Resources\AppVersions\Pages\EditAppRelease;
-use App\Filament\Resources\AppVersions\Pages\ListAppReleases;
-use App\Filament\Resources\AppVersions\Schemas\AppReleaseForm;
-use App\Filament\Resources\AppVersions\Tables\AppReleaseTable;
+use App\Filament\Resources\AppReleases\Pages\CreateAppRelease;
+use App\Filament\Resources\AppReleases\Pages\EditAppRelease;
+use App\Filament\Resources\AppReleases\Schemas\AppReleaseForm;
+use App\Filament\Resources\AppReleases\Tables\AppReleaseTable;
 use App\Models\AppRelease;
 use BackedEnum;
+use Filament\Resources\Pages\ListRecords;
 use Filament\Resources\Resource;
 use Filament\Schemas\Schema;
 use Filament\Tables\Table;
 use UnitEnum;
  
-final class AppReleaseResource extends Resource
+final class AppReleasesResource extends Resource
 {
     protected static ?string $model = AppRelease::class;
  
@@ -54,4 +54,9 @@ final class AppReleaseResource extends Resource
             'edit' => EditAppRelease::route('/{record}/edit'),
         ];
     }
+}
+ 
+final class ListAppReleases extends ListRecords
+{
+    protected static string $resource = AppReleasesResource::class;
 }

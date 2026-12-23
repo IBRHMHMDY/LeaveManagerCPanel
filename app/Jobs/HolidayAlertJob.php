@@ -32,8 +32,8 @@ final class HolidayAlertJob implements ShouldQueue
         }
         // 2. Create the notification record
         $notification = AppNotification::query()->create([
-            'title' => 'Holiday Alert',
-            'body' => "Tomorrow is a holiday for [{$holiday->name}]. Enjoy your time off!",
+            'title' => 'تنبيه بالعطله القادمه',
+            'body' => "بكرة إجازة بمناسبة [{$holiday->name}]. \n قرر ماذا ستفعل فى هذا اليوم؟!",
             'type' => AppNotificationType::Immediate,
             'status' => AppNotificationStatus::Pending,
             'scheduled_at' => now(),

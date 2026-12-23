@@ -1,9 +1,9 @@
 <?php
 
-// app/Filament/Resources/AppVersions/Tables/AppReleaseTable.php
+// app/Filament/Resources/AppReleases/Tables/AppReleaseTable.php
 declare(strict_types=1);
 
-namespace App\Filament\Resources\AppVersions\Tables;
+namespace App\Filament\Resources\AppReleases\Tables;
 
 use App\Actions\Releases\PublishAppReleaseAction;
 use App\Actions\Releases\PublishPreflightAction;
@@ -99,9 +99,11 @@ final class AppReleaseTable
             ->schema([
                 Placeholder::make('summary')
                     ->hiddenLabel()
-                    ->content(fn (AppRelease $record): HtmlString => ReleaseSummaryHtml::publish(
-                        app(PublishPreflightAction::class)
-                            ->inspect($record)
+                    ->content(fn (AppRelease $record): HtmlString => new HtmlString(
+                        ReleaseSummaryHtml::publish(
+                            app(PublishPreflightAction::class)
+                                ->inspect($record)
+                        )
                     )),
                 Checkbox::make('confirm_on_play')
                     ->label('I confirm this version is available on '
