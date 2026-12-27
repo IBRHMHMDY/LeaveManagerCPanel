@@ -8,11 +8,11 @@ namespace App\Filament\Resources\AppReleases;
  
 use App\Filament\Resources\AppReleases\Pages\CreateAppRelease;
 use App\Filament\Resources\AppReleases\Pages\EditAppRelease;
+use App\Filament\Resources\AppReleases\Pages\ListAppReleases;
 use App\Filament\Resources\AppReleases\Schemas\AppReleaseForm;
 use App\Filament\Resources\AppReleases\Tables\AppReleaseTable;
 use App\Models\AppRelease;
 use BackedEnum;
-use Filament\Resources\Pages\ListRecords;
 use Filament\Resources\Resource;
 use Filament\Schemas\Schema;
 use Filament\Tables\Table;
@@ -55,8 +55,4 @@ final class AppReleasesResource extends Resource
         ];
     }
 }
- 
-final class ListAppReleases extends ListRecords
-{
-    protected static string $resource = AppReleasesResource::class;
-}
+
