@@ -5,6 +5,7 @@ declare(strict_types=1);
 
 namespace App\Filament\Resources\AppReleases\Tables;
 
+use App\Actions\Notifications\SendReleaseNotificationAction;
 use App\Actions\Releases\PublishAppReleaseAction;
 use App\Actions\Releases\PublishPreflightAction;
 use App\Actions\Releases\RollbackAppReleaseAction;
@@ -12,6 +13,7 @@ use App\Enums\ReleaseStatus;
 use App\Models\AppRelease;
 use App\Support\ReleaseSummaryHtml;
 use Filament\Actions\Action;
+use Filament\Actions\ActionGroup;
 use Filament\Actions\EditAction;
 use Filament\Forms\Components\Checkbox;
 use Filament\Forms\Components\Placeholder;
@@ -21,6 +23,7 @@ use Filament\Tables\Filters\SelectFilter;
 use Filament\Tables\Table;
 use Illuminate\Support\HtmlString;
 use Illuminate\Validation\ValidationException;
+use App\Filament\Resources\AppReleases\Schemas\ReleaseNotificationForm;
 
 final class AppReleaseTable
 {
@@ -57,6 +60,15 @@ final class AppReleaseTable
                     ->label('Published')
                     ->dateTime('d M Y, h:i A')
                     ->placeholder('-'),
+                TextColumn::make('latestNotification.status')
+                    ->label('Notify')
+                    ->badge()
+                    ->placeholder('-')
+                    ->toggleable(),
+                TextColumn::make('latestNotification.targeted_devices')
+                    ->label('Sent to')
+                    ->placeholder('-')
+                    ->toggleable(),
             ])
             ->filters([
                 SelectFilter::make('platform')
@@ -71,6 +83,7 @@ final class AppReleaseTable
                 EditAction::make()
                     ->visible(fn (AppRelease $record): bool => $record->status === ReleaseStatus::Draft),
                 self::publishAction(),
+                self::notifyGroup(),
                 self::rollbackAction(),
             ])
             ->paginated([10, 25, 50]);
@@ -85,6 +98,74 @@ final class AppReleaseTable
         }
 
         return $options;
+    }
+
+    private static function notifyGroup(): ActionGroup
+    {
+        return ActionGroup::make([
+            self::notifyAction(),
+            self::scheduleNotifyAction(),
+        ])
+            ->label('Notify')
+            ->icon('heroicon-o-bell-alert')
+            ->color('warning');
+    }
+
+    private static function notifyAction(): Action
+    {
+        return Action::make('notifyNow')
+            ->label('Send now')
+            ->icon('heroicon-o-paper-airplane')
+            ->modalHeading(
+                fn (AppRelease $record): string => 'Send a notification from release '
+                .$record->version
+            )
+            ->modalSubmitActionLabel('Send now')
+            ->schema(ReleaseNotificationForm::schema(false))
+            ->action(function (array $data, AppRelease $record): void {
+                try {
+                    $notification = app(SendReleaseNotificationAction::class)
+                        ->execute($record, $data, false);
+                    FilamentNotification::make()
+                        ->title('Notification queued for sending')
+                        ->body('Status: '.$notification->status->value)
+                        ->success()
+                        ->send();
+                } catch (ValidationException $exception) {
+                    FilamentNotification::make()
+                        ->title($exception->validator->errors()->first())
+                        ->danger()
+                        ->send();
+                }
+            });
+    }
+
+    private static function scheduleNotifyAction(): Action
+    {
+        return Action::make('notifySchedule')
+            ->label('Schedule')
+            ->icon('heroicon-o-clock')
+            ->modalHeading(
+                fn (AppRelease $record): string => 'Schedule a notification from release '
+                .$record->version
+            )
+            ->modalSubmitActionLabel('Schedule')
+            ->schema(ReleaseNotificationForm::schema(true))
+            ->action(function (array $data, AppRelease $record): void {
+                try {
+                    app(SendReleaseNotificationAction::class)
+                        ->execute($record, $data, true);
+                    FilamentNotification::make()
+                        ->title('Notification scheduled')
+                        ->success()
+                        ->send();
+                } catch (ValidationException $exception) {
+                    FilamentNotification::make()
+                        ->title($exception->validator->errors()->first())
+                        ->danger()
+                        ->send();
+                }
+            });
     }
 
     private static function publishAction(): Action

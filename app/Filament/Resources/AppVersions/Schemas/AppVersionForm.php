@@ -58,7 +58,7 @@ final class AppVersionForm
                         ->columnSpanFull(),
                     TextInput::make('store_url')
                         ->label('Store URL')
-                        ->helperText('Optional. The current app version ignores this field.')
+                        ->helperText('Optional. Opens in the update screens from app 1.4.2.')
                         ->url()
                         ->maxLength(255),
                 ])
