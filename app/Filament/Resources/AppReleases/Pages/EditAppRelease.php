@@ -7,7 +7,7 @@ declare(strict_types=1);
 namespace App\Filament\Resources\AppReleases\Pages;
 
 use App\Filament\Resources\AppReleases\AppReleasesResource;
-use App\Filament\Resources\AppReleases\ReleaseEventsRelationManager;
+use App\Filament\Resources\AppReleases\RelationManager\ReleaseEventsRelationManager;
 use Filament\Resources\Pages\EditRecord;
 
 final class EditAppRelease extends EditRecord

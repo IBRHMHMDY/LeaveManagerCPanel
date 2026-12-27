@@ -51,6 +51,18 @@ final class NotificationTable
                     ->label('Target version')
                     ->placeholder('All')
                     ->toggleable(),
+                TextColumn::make('target_version_below')
+                    ->label('Older than')
+                    ->placeholder('-')
+                    ->toggleable(),
+                TextColumn::make('release.version')
+                    ->label('From release')
+                    ->placeholder('-')
+                    ->toggleable(),
+                TextColumn::make('targeted_devices')
+                    ->label('Sent to')
+                    ->placeholder('-')
+                    ->toggleable(),
                 TextColumn::make('scheduled_at')
                     ->label('Scheduled For')
                     ->dateTime('d M Y, h:i A')
@@ -60,7 +72,8 @@ final class NotificationTable
             ->recordActions([
                 ViewAction::make(),
                 EditAction::make()
-                    ->visible(fn (AppNotification $record): bool => $record->status === AppNotificationStatus::Pending),
+                    ->visible(fn (AppNotification $record): bool => $record->status ===
+                    AppNotificationStatus::Pending),
                 Action::make('sendNow')
                     ->label('Send now')
                     ->icon('heroicon-o-paper-airplane')

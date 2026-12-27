@@ -11,6 +11,7 @@ use App\Enums\ReleaseUpdatePolicy;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Database\Eloquent\Relations\HasOne;
 
 class AppRelease extends Model
 {
@@ -46,5 +47,16 @@ class AppRelease extends Model
     {
         return $this->hasMany(AppReleaseEvent::class, 'app_release_id')
             ->latest();
+    }
+
+    public function notifications(): HasMany
+    {
+        return $this->hasMany(AppNotification::class, 'release_id');
+    }
+
+    public function latestNotification(): HasOne
+    {
+        return $this->hasOne(AppNotification::class, 'release_id')
+            ->latestOfMany();
     }
 }

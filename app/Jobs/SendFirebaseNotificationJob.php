@@ -56,7 +56,8 @@ class SendFirebaseNotificationJob implements ShouldQueue
         ];
         if (NotificationAudience::isEveryone(
             $notification->target_os,
-            $notification->target_app_version
+            $notification->target_app_version,
+            $notification->target_version_below,
         )) {
             $this->sendToTopic($notification, $data);
 
@@ -96,10 +97,16 @@ class SendFirebaseNotificationJob implements ShouldQueue
         AppNotification $notification,
         array $data
     ): void {
+        // The audience is resolved here, when the job runs, not when the
+        // notification was created or scheduled.
         $tokens = NotificationAudience::tokens(
             $notification->target_os,
-            $notification->target_app_version
+            $notification->target_app_version,
+            $notification->target_version_below,
         );
+        // Recorded before the first request: this is the authoritative
+        // number for this send, whatever the preview said.
+        $notification->update(['targeted_devices' => count($tokens)]);
         if ($tokens === []) {
             Log::warning('Segment matched no device, nothing was sent', [
                 'notification_id' => $notification->id,
