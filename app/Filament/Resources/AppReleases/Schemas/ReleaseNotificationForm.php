@@ -36,7 +36,11 @@ final class ReleaseNotificationForm
                     Textarea::make('body')
                         ->label('Notification body')
                         ->default(
-                            fn (AppRelease $record): ?string => $record->release_notes
+                            fn (AppRelease $record): string => mb_substr(
+                                (string) $record->release_notes,
+                                0,
+                                120,
+                            )
                         )
                         ->required()
                         ->rows(3)

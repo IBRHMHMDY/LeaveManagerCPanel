@@ -28,8 +28,9 @@ final class CreateNotification extends CreateRecord
         }
         $queued = app(DispatchNotificationAction::class)->execute($record);
         FilamentNotification::make()
-            ->title($queued ? 'Notification queued for sending' : 'Notification was not queue
-d')
+            ->title($queued
+                ? 'Notification queued for sending'
+                : 'Notification was not queued')
             ->color($queued ? 'success' : 'warning')
             ->send();
     }

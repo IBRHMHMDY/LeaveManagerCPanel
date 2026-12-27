@@ -27,6 +27,7 @@ class AppRelease extends Model
         'published_at',
     ];
 
+    
     protected function casts(): array
     {
         return [

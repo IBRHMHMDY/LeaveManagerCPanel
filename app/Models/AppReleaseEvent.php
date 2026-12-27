@@ -24,6 +24,8 @@ class AppReleaseEvent extends Model
         'note',
     ];
 
+    protected $table = 'release_events';
+
     protected function casts(): array
     {
         return [
